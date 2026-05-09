@@ -1,0 +1,391 @@
+import java.util.Scanner;
+
+public class BusReservationSystem {
+
+// ── ADMIN   
+static final String ADMIN_USER = "admin";  
+static final String ADMIN_PASS = "admin123";  
+
+// BRANCH STORAGE   
+static String[] branchName  = new String[10];  
+static int[]    branchBuses = new int[10];  
+static int      branchCount = 0;  
+
+// SEAT STORAGE per branch  
+  
+static boolean[][] seatBooked = new boolean[10][11];  
+static String[][]  seatName   = new String[10][11];  
+static String[][]  seatPhone  = new String[10][11];  
+static String[][]  seatPlace  = new String[10][11];  
+static String[][]  seatFood   = new String[10][11];  
+static int[][]     seatCost   = new int[10][11];  
+
+// ── BUS COST ───────────────────────────────────  
+static int bus1Cost = 200;  
+static int bus2Cost = 350;  
+static int bus3Cost = 500;  
+
+public static void main(String[] args) {  
+    Scanner sc = new Scanner(System.in);  
+    int choice;  
+
+    do {  
+        System.out.println("\n===== BUS RESERVATION SYSTEM =====");  
+        System.out.println("1. Admin Login");  
+        System.out.println("2. User Login");  
+        System.out.println("0. Exit");  
+        System.out.print("Enter Choice: ");  
+        choice = sc.nextInt();  
+
+        if (choice == 1) {  
+            adminMenu(sc);  
+        } else if (choice == 2) {  
+            userMenu(sc);  
+        } else if (choice == 0) {  
+            System.out.println("Thank you! Goodbye!");  
+        } else {  
+            System.out.println("Wrong Choice!");  
+        }  
+
+    } while (choice != 0);  
+
+    sc.close();  
+}  
+
+// ══════════════════════════════════════════════  
+// ADMIN MENU  
+// ══════════════════════════════════════════════  
+static void adminMenu(Scanner sc) {  
+
+    // Admin Login  
+    System.out.println("\n-- ADMIN LOGIN --");  
+    sc.nextLine(); // flush  
+    System.out.print("Username: ");  
+    String user = sc.nextLine();  
+    System.out.print("Password: ");  
+    String pass = sc.nextLine();  
+
+    if (!user.equals(ADMIN_USER) || !pass.equals(ADMIN_PASS)) {  
+        System.out.println("Invalid Credentials!");  
+        return;  
+    }  
+
+    System.out.println("Admin Login Successful!");  
+
+    int choice;  
+    do {  
+        System.out.println("\n--- ADMIN PANEL ---");  
+        System.out.println("1. Add Branch");  
+        System.out.println("2. View All Branches");  
+        System.out.println("0. Logout");  
+        System.out.print("Enter Choice: ");  
+        choice = sc.nextInt();  
+
+        if (choice == 1) {  
+            addBranch(sc);  
+        } else if (choice == 2) {  
+            viewAllBranches();  
+        } else if (choice == 0) {  
+            System.out.println("Admin Logged Out.");  
+        } else {  
+            System.out.println("Wrong Choice!");  
+        }  
+
+    } while (choice != 0);  
+}  
+
+// ── ADD BRANCH ─────────────────────────────────  
+static void addBranch(Scanner sc) {  
+    if (branchCount >= 10) {  
+        System.out.println("Maximum 10 branches only!");  
+        return;  
+    }  
+
+    sc.nextLine(); // flush  
+    System.out.print("Enter Branch Name: ");  
+    String name = sc.nextLine();  
+
+    // Duplicate check  
+    for (int i = 0; i < branchCount; i++) {  
+        if (branchName[i].equalsIgnoreCase(name)) {  
+            System.out.println("Branch already exists!");  
+            return;  
+        }  
+    }  
+
+    System.out.print("Enter Number of Buses Available: ");  
+    int buses = sc.nextInt();  
+
+    if (buses < 1 || buses > 3) {  
+        System.out.println("Buses must be 1 to 3!");  
+        return;  
+    }  
+
+    branchName[branchCount]  = name;  
+    branchBuses[branchCount] = buses;  
+    branchCount++;  
+
+    System.out.println("Branch '" + name + "' Added with " + buses + " buses!");  
+}  
+
+// ── VIEW ALL BRANCHES (Admin view) ─────────────  
+static void viewAllBranches() {  
+    if (branchCount == 0) {  
+        System.out.println("No branches added yet!");  
+        return;  
+    }  
+
+    System.out.println("\n--- ALL BRANCHES ---");  
+    System.out.println("No | Branch Name       | Buses");  
+    System.out.println("---|-------------------|------");  
+    for (int i = 0; i < branchCount; i++) {  
+        System.out.printf("%-3d| %-18s| %d%n",  
+            (i + 1), branchName[i], branchBuses[i]);  
+    }  
+}  
+
+// ══════════════════════════════════════════════  
+// USER MENU  
+// ══════════════════════════════════════════════  
+static void userMenu(Scanner sc) {  
+
+    if (branchCount == 0) {  
+        System.out.println("No branches available yet. Please contact Admin!");  
+        return;  
+    }  
+
+    // Show branches to user  
+    System.out.println("\n-- SELECT YOUR BRANCH --");  
+    for (int i = 0; i < branchCount; i++) {  
+        System.out.println((i + 1) + ". " + branchName[i]  
+            + "  [Buses: " + branchBuses[i] + "]");  
+    }  
+
+    sc.nextLine(); // flush  
+    System.out.print("Enter Branch Name: ");  
+    String inputBranch = sc.nextLine();  
+
+    // Find branch index  
+    int branchIdx = -1;  
+    for (int i = 0; i < branchCount; i++) {  
+        if (branchName[i].equalsIgnoreCase(inputBranch)) {  
+            branchIdx = i;  
+            break;  
+        }  
+    }  
+
+    if (branchIdx == -1) {  
+        System.out.println("Branch not found!");  
+        return;  
+    }  
+
+    System.out.println("Welcome to " + branchName[branchIdx] + " Branch!");  
+
+    int choice;  
+    do {  
+        System.out.println("\n--- " + branchName[branchIdx].toUpperCase() + " BRANCH MENU ---");  
+        System.out.println("1. Book Seat");  
+        System.out.println("2. Cancel Ticket");  
+        System.out.println("3. View Seat Availability");  
+        System.out.println("4. View Passenger Details");  
+        System.out.println("0. Back to Main Menu");  
+        System.out.print("Enter Choice: ");  
+        choice = sc.nextInt();  
+
+        if (choice == 1) {  
+            bookSeat(sc, branchIdx);  
+        } else if (choice == 2) {  
+            cancelTicket(sc, branchIdx);  
+        } else if (choice == 3) {  
+            viewSeatAvailability(branchIdx);  
+        } else if (choice == 4) {  
+            viewPassengerDetails(sc, branchIdx);  
+        } else if (choice == 0) {  
+            System.out.println("Back to Main Menu.");  
+        } else {  
+            System.out.println("Wrong Choice!");  
+        }  
+
+    } while (choice != 0);  
+}  
+
+// ══════════════════════════════════════════════  
+// 1. BOOK SEAT  
+// ══════════════════════════════════════════════  
+static void bookSeat(Scanner sc, int bIdx) {  
+
+    int totalBuses = branchBuses[bIdx];  
+
+    System.out.println("\n-- BOOK SEAT [" + branchName[bIdx] + "] --");  
+    System.out.println("Total Buses Available: " + totalBuses);  
+    System.out.println("\nBus Ticket Cost:");  
+    if (totalBuses >= 1) System.out.println("Bus 1 - Rs." + bus1Cost);  
+    if (totalBuses >= 2) System.out.println("Bus 2 - Rs." + bus2Cost);  
+    if (totalBuses >= 3) System.out.println("Bus 3 - Rs." + bus3Cost);  
+
+    System.out.print("\nSelect Bus Number (1 to " + totalBuses + "): ");  
+    int selectedBus = sc.nextInt();  
+
+    if (selectedBus < 1 || selectedBus > totalBuses) {  
+        System.out.println("Invalid Bus Number!");  
+        return;  
+    }  
+
+    int cost = 0;  
+    if      (selectedBus == 1) { cost = bus1Cost; }  
+    else if (selectedBus == 2) { cost = bus2Cost; }  
+    else if (selectedBus == 3) { cost = bus3Cost; }  
+
+    System.out.println("Bus " + selectedBus + " Selected. Cost: Rs." + cost);  
+
+    System.out.print("Enter Seat Number (1 to 10): ");  
+    int seat = sc.nextInt();  
+
+    if (seat < 1 || seat > 10) {  
+        System.out.println("Invalid Seat Number!");  
+        return;  
+    }  
+
+    if (seatBooked[bIdx][seat]) {  
+        System.out.println("Seat " + seat + " Already Booked!");  
+        return;  
+    }  
+
+    sc.nextLine();  
+    System.out.print("Enter Passenger Name: ");  
+    String name = sc.nextLine();  
+
+    System.out.print("Enter Travel Place: ");  
+    String place = sc.nextLine();  
+
+    System.out.print("Enter Phone Number: ");  
+    String phone = sc.nextLine();  
+
+    System.out.print("Enter Amount Paid: Rs.");  
+    int paid = sc.nextInt();  
+
+    if (paid >= cost) {  
+        System.out.println("Payment Successful! Balance: Rs." + (paid - cost));  
+    } else {  
+        System.out.println("Not Enough Money! Need: Rs." + (cost - paid));  
+    }  
+
+    System.out.println("Choose Food: 1.Veg  2.Non-Veg  3.Snacks  4.No Food");  
+    System.out.print("Enter choice: ");  
+    int food = sc.nextInt();  
+
+    String foodStr;  
+    if      (food == 1) { foodStr = "Veg Meals";     }  
+    else if (food == 2) { foodStr = "Non-Veg Meals"; }  
+    else if (food == 3) { foodStr = "Snacks Only";   }  
+    else                { foodStr = "No Food";        }  
+
+    // Save to 2D arrays  
+    seatBooked[bIdx][seat] = true;  
+    seatName[bIdx][seat]   = name;  
+    seatPhone[bIdx][seat]  = phone;  
+    seatPlace[bIdx][seat]  = place;  
+    seatFood[bIdx][seat]   = foodStr;  
+    seatCost[bIdx][seat]   = cost;  
+
+    System.out.println("Seat " + seat + " Booked for " + name  
+        + " at " + branchName[bIdx] + " Branch!");  
+}  
+
+// ══════════════════════════════════════════════  
+// 2. CANCEL TICKET  
+// ══════════════════════════════════════════════  
+static void cancelTicket(Scanner sc, int bIdx) {  
+
+    System.out.println("\n-- CANCEL TICKET [" + branchName[bIdx] + "] --");  
+    System.out.print("Enter Seat Number (1 to 10): ");  
+    int seat = sc.nextInt();  
+
+    if (seat < 1 || seat > 10) {  
+        System.out.println("Invalid Seat Number!");  
+        return;  
+    }  
+
+    if (!seatBooked[bIdx][seat]) {  
+        System.out.println("Seat " + seat + " is Not Booked!");  
+        return;  
+    }  
+
+    System.out.println("Passenger : " + seatName[bIdx][seat]);  
+    System.out.print("Confirm Cancel? (yes/no): ");  
+    String confirm = sc.next();  
+
+    if (confirm.equalsIgnoreCase("yes")) {  
+        System.out.println("Refunded  : Rs." + seatCost[bIdx][seat]);  
+        seatBooked[bIdx][seat] = false;  
+        seatName[bIdx][seat]   = null;  
+        seatPhone[bIdx][seat]  = null;  
+        seatPlace[bIdx][seat]  = null;  
+        seatFood[bIdx][seat]   = null;  
+        seatCost[bIdx][seat]   = 0;  
+        System.out.println("Seat " + seat + " Cancelled Successfully!");  
+    } else {  
+        System.out.println("Cancellation Aborted.");  
+    }  
+}  
+
+// ══════════════════════════════════════════════  
+// 3. VIEW SEAT AVAILABILITY  
+// ══════════════════════════════════════════════  
+static void viewSeatAvailability(int bIdx) {  
+
+    System.out.println("\n-- SEAT AVAILABILITY [" + branchName[bIdx] + "] --");  
+    System.out.println("Buses in this branch: " + branchBuses[bIdx]);  
+    System.out.println("Seat   Status");  
+    System.out.println("-------------");  
+
+    int available = 0;  
+    for (int i = 1; i <= 10; i++) {  
+        if (seatBooked[bIdx][i]) {  
+            System.out.println("Seat " + i + " : [X] Booked");  
+        } else {  
+            System.out.println("Seat " + i + " : [O] Available");  
+            available++;  
+        }  
+    }  
+    System.out.println("-------------");  
+    System.out.println("Available : " + available);  
+    System.out.println("Booked    : " + (10 - available));  
+}  
+
+// ══════════════════════════════════════════════  
+// 4. VIEW PASSENGER DETAILS  
+// ══════════════════════════════════════════════  
+static void viewPassengerDetails(Scanner sc, int bIdx) {  
+
+    System.out.println("\n-- PASSENGER DETAILS [" + branchName[bIdx] + "] --");  
+    System.out.print("Enter Seat Number (1 to 10): ");  
+    int seat = sc.nextInt();  
+
+    if (seat < 1 || seat > 10) {  
+        System.out.println("Invalid Seat Number!");  
+        return;  
+    }  
+
+    if (!seatBooked[bIdx][seat]) {  
+        System.out.println("Seat " + seat + " is Not Booked!");  
+        return;  
+    }  
+
+    System.out.println("Branch : " + branchName[bIdx]);  
+    System.out.println("Seat   : " + seat);  
+    System.out.println("Name   : " + seatName[bIdx][seat]);  
+    System.out.println("Phone  : " + seatPhone[bIdx][seat]);  
+    System.out.println("Place  : " + seatPlace[bIdx][seat]);  
+    System.out.println("Food   : " + seatFood[bIdx][seat]);  
+    System.out.println("Cost   : Rs." + seatCost[bIdx][seat]);  
+
+    System.out.print("Rate Bus Performance (1 to 5): ");  
+    int rating = sc.nextInt();  
+
+    if      (rating >= 4) { System.out.println("Excellent Bus Service!"); }  
+    else if (rating >= 3) { System.out.println("Good Serv1ice"); }  
+    else                  { System.out.println("Need Improvement"); }  
+}
+
+}
